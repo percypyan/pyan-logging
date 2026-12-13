@@ -8,6 +8,7 @@ let package = Package(
 	platforms: [
 		.iOS(.v18),
 		.macOS(.v15),
+		.macCatalyst(.v18),
 		.tvOS(.v18),
 		.watchOS(.v11),
 		.visionOS(.v2)
@@ -20,7 +21,7 @@ let package = Package(
         ),
     ],
 	dependencies: [
-		.package(url: "https://github.com/apple/swift-log", from: "1.12.0")
+		.package(url: "https://github.com/apple/swift-log", from: "1.16.0")
 	],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
