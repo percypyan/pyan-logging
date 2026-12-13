@@ -48,16 +48,8 @@ struct SpyLogHandler: LogHandler {
 		self.storage = storage
 	}
 
-	func log(
-		level: Logger.Level,
-		message: Logger.Message,
-		metadata: Logger.Metadata?,
-		source: String,
-		file: String,
-		function: String,
-		line: UInt
-	) {
-		storage.records.append((level: level, message: message, metadata: metadata, source: source))
+	func log(event: LogEvent) {
+		storage.records.append((level: event.level, message: event.message, metadata: event.metadata, source: event.source))
 	}
 
 	subscript(metadataKey key: String) -> Logger.Metadata.Value? {

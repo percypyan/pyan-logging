@@ -172,10 +172,10 @@ struct OSLogHandlerTests {
 				osLoggerProvider: provider,
 				defaultCategory: "Default"
 			)
-			handler.log(
+			handler.log(event: Logging.LogEvent(
 				level: .info, message: "msg", metadata: nil,
 				source: "TestSource", file: #file, function: #function, line: #line
-			)
+			))
 			#expect(provider.requestedCategories == ["Default"])
 		}
 
@@ -186,11 +186,11 @@ struct OSLogHandlerTests {
 				osLoggerProvider: provider,
 				defaultCategory: "Default"
 			)
-			handler.log(
+			handler.log(event: Logging.LogEvent(
 				level: .info, message: "msg",
 				metadata: [LoggerMetadataKey.category: .string("Network")],
 				source: "TestSource", file: #file, function: #function, line: #line
-			)
+			))
 			#expect(provider.requestedCategories == ["Network"])
 		}
 
@@ -201,14 +201,14 @@ struct OSLogHandlerTests {
 				osLoggerProvider: provider,
 				defaultCategory: "Default"
 			)
-			handler.log(
+			handler.log(event: Logging.LogEvent(
 				level: .info, message: "1", metadata: nil,
 				source: "TestSource", file: #file, function: #function, line: #line
-			)
-			handler.log(
+			))
+			handler.log(event: Logging.LogEvent(
 				level: .info, message: "2", metadata: nil,
 				source: "TestSource", file: #file, function: #function, line: #line
-			)
+			))
 			// Two calls, same category each time. The provider sees both requests
 			// and is responsible for deciding whether to cache.
 			#expect(provider.requestedCategories == ["Default", "Default"])
