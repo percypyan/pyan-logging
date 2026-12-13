@@ -14,7 +14,7 @@ import Synchronization
 /// and ``nestedMetadataSeparator`` enables automatic nesting within the
 /// container's metadata dictionary.
 public protocol MetadataKey: RawRepresentable<String>, Sendable {
-	/// An optional namespace prefix prepended to the raw value (joined with a dot).
+	/// An optional namespace prefix: joined to the raw value with a dot, or the outermost level of a nested key.
 	var prefix: String? { get }
 	/// When set, the raw value is split on this separator to create nested metadata dictionaries.
 	var nestedMetadataSeparator: String? { get }
@@ -45,8 +45,8 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 	/// Updates the value for the given key.
 	///
 	/// If the key defines a ``MetadataKey/nestedMetadataSeparator``, the raw
-	/// value is split into path components and the value is stored in a nested
-	/// dictionary structure. Pass `nil` to remove the key.
+	/// value is split into path components, under the ``MetadataKey/prefix`` if any,
+	/// and the value is stored in a nested dictionary structure. Pass `nil` to remove the key.
 	///
 	/// - Parameters:
 	///   - key: The metadata key to update.
@@ -65,7 +65,7 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 			return self
 		}
 
-		let path = key.rawValue.split(separator: separator).map(String.init)
+		let path = (key.prefix.map { [$0] } ?? []) + key.rawValue.split(separator: separator).map(String.init)
 		container.withLock { metadata in
 			metadata = Self.updateNested(value: value, path: path, in: metadata)
 		}

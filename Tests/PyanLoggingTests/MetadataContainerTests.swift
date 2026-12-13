@@ -88,6 +88,21 @@ struct MetadataContainerTests {
 		#expect(container.metadata["app.userId"] == "user-1")
 	}
 
+	@Test("Prefix becomes the outermost level of a nested key")
+	func prefixedNestedKey() {
+		let container = MetadataContainer<PrefixedNestedMetadataKey>()
+		container.update(.userName, value: .string("John Doe"))
+
+		let expected: Logger.Metadata = [
+			"app": [
+				"user": [
+					"name": "John Doe"
+				]
+			]
+		]
+		#expect(container.metadata == expected)
+	}
+
 	@Test("Provider returns current metadata snapshot")
 	func providerReturnsMetadata() {
 		let container = MetadataContainer<FlatMetadataKey>()
