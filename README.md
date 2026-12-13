@@ -16,6 +16,7 @@ Category-based structured logging built on swift-log and Apple's unified logging
 
 - iOS 18.0+
 - macOS 15.0+
+- macCatalyst 18.0+
 - tvOS 18.0+
 - watchOS 11.0+
 - visionOS 2.0+
@@ -34,7 +35,7 @@ Add PyanLogging to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/percypyan/PyanLogging.git", .upToNextMajor("0.1.0"))
+    .package(url: "https://github.com/percypyan/pyan-logging.git", .upToNextMinor(from: "0.4.1"))
 ]
 ```
 
@@ -79,7 +80,7 @@ let factory = LoggerFactory<AppLogCategory>(
 Assign a category to any `Logger` instance directly:
 
 ```swift
-var logger = Logger(label: "com.example.myapp")
+let logger = Logger(label: "com.example.myapp")
 let categorized = logger.categorized(AppLogCategory.network)
 ```
 
@@ -88,6 +89,10 @@ let categorized = logger.categorized(AppLogCategory.network)
 Attach dynamic metadata to every logger the factory produces:
 
 ```swift
+enum AppMetadataKey: String, MetadataKey {
+    case userID = "user.id"
+}
+
 let metadata = MetadataContainer<AppMetadataKey>()
 let factory = LoggerFactory<AppLogCategory>(
     label: "com.example.myapp",
@@ -98,12 +103,6 @@ let factory = LoggerFactory<AppLogCategory>(
 ## Documentation
 
 For detailed usage and examples, see the [Getting Started](Sources/PyanLogging/PyanLogging.docc/GettingStarted.md) guide.
-
-## AI disclaimer
-
-The code of this package is **entirely human-written**.
-However, AI has been used to _generate unit tests suites and documentation_. Every generated bit of code or
-documentation has been **reviewed and approved by a human developer**.
 
 ## License
 
