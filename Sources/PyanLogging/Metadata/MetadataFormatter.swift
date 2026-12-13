@@ -152,8 +152,8 @@ public extension MetadataFormatter {
 	/// // .dictionary
 	/// [INFO] Request completed
 	/// [
-	///     "requestId": "abc-123",
-	///     "userId": "42"
+	/// 	"requestId": "abc-123",
+	/// 	"userId": "42"
 	/// ]
 	///
 	/// // .hidden
@@ -164,7 +164,7 @@ public extension MetadataFormatter {
 		case oneLine
 		/// Each metadata pair on its own line, prefixed with `> `.
 		case multiline
-		/// The metadata dictionary's printed on multiple lines.
+		/// The metadata dictionary is printed on multiple lines.
 		case dictionary
 		/// Suppresses metadata output entirely.
 		case hidden

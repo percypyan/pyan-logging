@@ -28,14 +28,20 @@ import Synchronization
 /// Log output is by default formatted as:
 /// ```
 /// [LEVEL][Source] Message
+///   Error: error
 /// > key = value | key = value
 /// ```
+///
+/// `[Source]` appears only when the log's source differs from the module of
+/// the file that emitted it, which swift-log uses as the default source. The
+/// `Error:` line appears only when the log event carries an error.
 ///
 /// The metadata layout can be customized by passing a ``MetadataFormatter/MetadataStyle`` at
 /// initialization. The default style is ``MetadataFormatter/MetadataStyle/oneLine``.
 ///
 /// Metadata from the handler, its provider, and per-message metadata are merged
-/// and flattened before being appended.
+/// before being appended. The ``MetadataFormatter/MetadataStyle/oneLine`` and
+/// ``MetadataFormatter/MetadataStyle/multiline`` styles also flatten nested values.
 public struct OSLogHandler: LogHandler {
 	private let defaultCategory: String
 	private let osLoggerProvider: any OSLoggerProvider

@@ -67,7 +67,10 @@ let factory = LoggerFactory<AppLogCategory>(
 )
 ```
 
-A variant that also receives the metadata provider is available:
+A variant also receives the metadata provider swift-log passes in:
+`LoggingSystem.metadataProvider`, which is `nil` unless the app bootstrapped
+one with `LoggingSystem.bootstrap(_:metadataProvider:)`. Forward it to your
+handler to keep that provider's metadata:
 
 ```swift
 let factory = LoggerFactory<AppLogCategory>(
@@ -103,7 +106,7 @@ Available styles:
 |---|---|
 | ``MetadataFormatter/MetadataStyle/oneLine`` (default) | `> key1 = value1 \| key2 = value2` |
 | ``MetadataFormatter/MetadataStyle/multiline`` | Each pair on its own `> ` prefixed line |
-| ``MetadataFormatter/MetadataStyle/dictionary`` | The metadata dictionary's printed on multiple lines |
+| ``MetadataFormatter/MetadataStyle/dictionary`` | The metadata dictionary is printed on multiple lines |
 | ``MetadataFormatter/MetadataStyle/hidden`` | Metadata is omitted entirely |
 
 ### Metadata Provider
@@ -126,7 +129,7 @@ If you already have a `Logger` instance created outside of
 `categorized(_:)`:
 
 ```swift
-var logger = Logger(label: "com.example.myapp")
+let logger = Logger(label: "com.example.myapp")
 let categorized = logger.categorized(AppLogCategory.network)
 
 categorized.info("Request completed")
@@ -177,10 +180,11 @@ struct User: LoggerAttachable {
     }
 }
 
-let user = User(id: "42", name: "Alice")
+let user = User(id: "42", name: "John Doe")
 logger
     .attaching(key: "user", user)
     .info("Profile loaded")
-// Log output includes in addition to existing metadata:
-// ["user": ["id": 42, "name": "Alice"]]
+// With OSLogHandler's default `.oneLine` style, the metadata line
+// includes, sorted among any existing metadata:
+// user.id = 42 | user.name = John Doe
 ```

@@ -37,7 +37,7 @@ public struct MockLogHandler: LogHandler {
 	/// Creates a mock log handler.
 	///
 	/// - Parameters:
-	///   - label: The logger label (unused internally but required by `LogHandler`).
+	///   - label: The logger label. The handler does not use it.
 	///   - storage: The storage instance to record entries into. A new instance is
 	///     created by default, but pass a shared one to inspect records from tests.
 	public init(label: String, storage: Storage = .init()) {

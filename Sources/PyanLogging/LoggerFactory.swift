@@ -49,16 +49,18 @@ public struct LoggerFactory<Category: LogCategory>: Sendable {
 	}
 
 	/// Creates a factory that produces loggers using a custom handler factory
-	/// with metadata provider support.
+	/// that also receives swift-log's bootstrapped metadata provider.
 	///
-	/// Use this initializer when you need a custom handler that also accepts a
-	/// `Logger.MetadataProvider` for dynamic metadata injection.
+	/// swift-log passes `LoggingSystem.metadataProvider` as the closure's second
+	/// argument: the provider given to `LoggingSystem.bootstrap(_:metadataProvider:)`,
+	/// or `nil` if the app bootstrapped none. Forward it to your handler to keep
+	/// that provider's metadata.
 	///
 	/// - Parameters:
 	///   - label: The subsystem identifier passed to swift-log
 	///     (typically a reverse-DNS string such as `"com.example.myapp"`).
 	///   - factory: A closure that creates a `LogHandler` for the given label
-	///     and optional metadata provider.
+	///     and `LoggingSystem.metadataProvider`.
 	public init(label: String, factory: @Sendable @escaping (String, Logger.MetadataProvider?) -> any LogHandler) {
 		self.label = label
 		self.handlerFactory = nil
@@ -68,8 +70,9 @@ public struct LoggerFactory<Category: LogCategory>: Sendable {
 
 	/// Creates a factory that produces loggers with a metadata provider.
 	///
-	/// The metadata provider is forwarded to the bootstrapped `Logger`,
-	/// allowing dynamic metadata to be included in every log message.
+	/// The metadata provider is set on the handler that `LoggingSystem` creates
+	/// for each logger, in place of `LoggingSystem.metadataProvider`, so its
+	/// dynamic metadata is included in every log message.
 	/// This pairs well with ``MetadataContainer/provider``.
 	///
 	/// - Parameters:
