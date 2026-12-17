@@ -5,6 +5,8 @@
 //  Created by Perceval Archimbaud on 03/03/2026.
 //
 
+#if canImport(os)
+
 import os
 import Synchronization
 import Testing
@@ -379,3 +381,5 @@ struct OSLogHandlerTests {
 		}
 	}
 }
+
+#endif
