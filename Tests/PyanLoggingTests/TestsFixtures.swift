@@ -30,34 +30,6 @@ func checkValueSemanticImplementation(of handler: any LogHandler) {
 	#expect(logger2[metadataKey: "only-on"] == "second")
 }
 
-// MARK: - Spy LogHandler
-
-/// A LogHandler that records all log calls for verification in tests.
-struct SpyLogHandler: LogHandler {
-	final class Storage: @unchecked Sendable {
-		var records: [(level: Logger.Level, message: Logger.Message, metadata: Logger.Metadata?, source: String)] = []
-	}
-
-	let storage: Storage
-
-	var logLevel: Logger.Level = .trace
-	var metadata: Logger.Metadata = [:]
-	var metadataProvider: Logger.MetadataProvider?
-
-	init(storage: Storage) {
-		self.storage = storage
-	}
-
-	func log(event: LogEvent) {
-		storage.records.append((level: event.level, message: event.message, metadata: event.metadata, source: event.source))
-	}
-
-	subscript(metadataKey key: String) -> Logger.Metadata.Value? {
-		get { metadata[key] }
-		set { metadata[key] = newValue }
-	}
-}
-
 // MARK: - Test LogCategory
 
 enum TestLogCategory: String, LogCategory {

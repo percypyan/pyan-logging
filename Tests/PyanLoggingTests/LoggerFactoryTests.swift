@@ -15,7 +15,7 @@ struct LoggerFactoryTests {
 	@Test("Factory attaches logger.category metadata to produced loggers")
 	func factoryAttachesCategoryMetadata() {
 		let factory = LoggerFactory<TestLogCategory>(label: "com.test.app") { label in
-			SpyLogHandler(storage: .init())
+			MockLogHandler(label: label)
 		}
 		let logger = factory.logger(for: .network)
 
@@ -27,7 +27,7 @@ struct LoggerFactoryTests {
 		let receivedLabel = Mutex<String?>(nil)
 		let factory = LoggerFactory<TestLogCategory>(label: "com.test.app") { label, provider in
 			receivedLabel.withLock { $0 = label }
-			return SpyLogHandler(storage: .init())
+			return MockLogHandler(label: label)
 		}
 		_ = factory.logger(for: .ui)
 
@@ -47,7 +47,7 @@ struct LoggerFactoryTests {
 	@Test("Category label uses LogCategory.label for different categories")
 	func categoryLabelFromConformance() {
 		let factory = LoggerFactory<TestLogCategory>(label: "com.test.app") { label in
-			SpyLogHandler(storage: .init())
+			MockLogHandler(label: label)
 		}
 
 		let networkLogger = factory.logger(for: .network)

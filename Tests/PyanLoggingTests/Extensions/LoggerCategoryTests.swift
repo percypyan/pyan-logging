@@ -14,7 +14,7 @@ struct LoggerCategoryTests {
 	@Test("Attaches logger.category to the logger's metadata")
 	func attachesCategoryMetadata() {
 		var logger = Logger(label: "test")
-		logger.handler = SpyLogHandler(storage: .init())
+		logger.handler = MockLogHandler(label: "test")
 
 		let categorized = logger.categorized(TestLogCategory.network)
 
@@ -24,7 +24,7 @@ struct LoggerCategoryTests {
 	@Test("Does not mutate the original logger")
 	func originalNotMutated() {
 		var logger = Logger(label: "test")
-		logger.handler = SpyLogHandler(storage: .init())
+		logger.handler = MockLogHandler(label: "test")
 
 		_ = logger.categorized(TestLogCategory.network)
 
@@ -34,7 +34,7 @@ struct LoggerCategoryTests {
 	@Test("Uses LogCategory.label as category value")
 	func usesLabelProperty() {
 		var logger = Logger(label: "test")
-		logger.handler = SpyLogHandler(storage: .init())
+		logger.handler = MockLogHandler(label: "test")
 
 		let custom = CustomLabelCategory(label: "My Custom Category")
 		let categorized = logger.categorized(custom)
