@@ -103,6 +103,25 @@ struct MetadataContainerTests {
 		#expect(container.metadata == expected)
 	}
 
+	@Test("Prefixed nested keys accumulate under their shared prefix")
+	func prefixedNestedKeysShareParent() {
+		let container = MetadataContainer<PrefixedNestedMetadataKey>()
+		container.update(.userName, value: .string("John Doe"))
+		container.update(.sessionID, value: .string("session-7"))
+
+		let expected: Logger.Metadata = [
+			"app": [
+				"user": [
+					"name": "John Doe"
+				],
+				"session": [
+					"id": "session-7"
+				]
+			]
+		]
+		#expect(container.metadata == expected)
+	}
+
 	@Test("Provider returns current metadata snapshot")
 	func providerReturnsMetadata() {
 		let container = MetadataContainer<FlatMetadataKey>()

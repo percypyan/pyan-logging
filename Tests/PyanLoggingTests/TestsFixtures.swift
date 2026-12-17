@@ -93,6 +93,7 @@ enum NestedMetadataKey: String, MetadataKey {
 
 enum PrefixedNestedMetadataKey: String, MetadataKey {
 	case userName = "user/name"
+	case sessionID = "session/id"
 
 	var prefix: String? { "app" }
 	var nestedMetadataSeparator: String? { "/" }
