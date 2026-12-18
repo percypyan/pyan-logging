@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+    tags: ["*"]
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: swift build --build-tests -Xswiftc -warnings-as-errors
+      - run: swift test
+
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build --build-tests -Xswiftc -warnings-as-errors
+      - run: swift test
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: compnerd/gha-setup-swift@9ff1ee4c44888c5817fc14d1b257ac8cabb4935f # v0.5.1
+        with:
+          branch: swift-6.2.4-release
+          tag: 6.2.4-RELEASE
+      - run: swift build --build-tests -Xswiftc -warnings-as-errors
+      - run: swift test
