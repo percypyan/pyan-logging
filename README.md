@@ -133,6 +133,6 @@ For detailed usage and examples, see the [Getting Started](Sources/PyanLogging/P
 
 ## License
 
-The repository use an MIT licence.
+This repository uses the MIT license.
 
 See [LICENSE](LICENSE.md) file for details.
