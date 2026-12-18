@@ -2,7 +2,7 @@
 //  LogCategoryTests.swift
 //  PyanLogging
 //
-//  Created by Claude on 04/03/2026.
+//  Created by Perceval Archimbaud on 04/03/2026.
 //
 
 import Testing
