@@ -47,7 +47,7 @@ public struct MockLogHandler: LogHandler {
 			provider: metadataProvider,
 			explicit: event.metadata
 		)
-		storage.records.append(.init(event: event, finalMetadata: finalMetadata))
+		storage.append(.init(event: event, finalMetadata: finalMetadata))
 	}
 
 	public subscript(metadataKey key: String) -> Logger.Metadata.Value? {
@@ -66,12 +66,15 @@ public extension MockLogHandler {
 
 		/// The records captured so far, in order of arrival.
 		public var records: [Record] {
-			get { _records.withLock { $0 } }
-			set { _records.withLock { $0 = newValue } }
+			_records.withLock { $0 }
 		}
 
 		/// Creates an empty storage.
 		public init() {}
+
+		func append(_ record: Record) {
+			_records.withLock { $0.append(record) }
+		}
 	}
 
 	/// A single captured log call.
