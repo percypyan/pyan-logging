@@ -13,19 +13,37 @@ import Synchronization
 /// metadata keys. An optional ``prefix`` prepends a namespace to every key,
 /// and ``nestedMetadataSeparator`` enables automatic nesting within the
 /// container's metadata dictionary.
+///
+/// The ``key`` joins the prefix and the raw value with the separator, or with
+/// a dot when the key is not nested. A nested key is then split on the
+/// separator, so a prefix that contains the separator spans several levels:
+///
+/// ```swift
+/// enum UserKey: String, MetadataKey {
+///     case name
+///
+///     var prefix: String? { "session/user" }
+///     var nestedMetadataSeparator: String? { "/" }
+/// }
+/// // UserKey.name is stored at ["session": ["user": ["name": value]]]
+/// ```
 public protocol MetadataKey: RawRepresentable<String>, Sendable {
-	/// An optional namespace prefix: joined to the raw value with a dot, or the outermost level of a nested key.
+	/// An optional namespace prepended to the raw value in ``key``.
 	var prefix: String? { get }
-	/// When set, the raw value is split on this separator to create nested metadata dictionaries.
+	/// When set, ``key`` is split on this separator to create nested metadata dictionaries.
 	var nestedMetadataSeparator: String? { get }
-	/// The fully-qualified key, combining ``prefix`` and the raw value.
+	/// The fully-qualified key: ``prefix`` and the raw value, joined with
+	/// ``nestedMetadataSeparator``, or with a dot when it is `nil`.
 	var key: String { get }
 }
 
 public extension MetadataKey {
 	var prefix: String? { nil }
 	var nestedMetadataSeparator: String? { nil }
-	var key: String { `prefix` != nil ? "\(`prefix`!).\(rawValue)" : "\(rawValue)" }
+	var key: String {
+		guard let prefix else { return rawValue }
+		return "\(prefix)\(nestedMetadataSeparator ?? ".")\(rawValue)"
+	}
 }
 
 /// A thread-safe container for managing `Logger.Metadata` with typed keys.
@@ -44,9 +62,9 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 
 	/// Updates the value for the given key.
 	///
-	/// If the key defines a ``MetadataKey/nestedMetadataSeparator``, the raw
-	/// value is split into path components, under the ``MetadataKey/prefix`` if any,
-	/// and the value is stored in a nested dictionary structure. Pass `nil` to remove the key.
+	/// If the key defines a ``MetadataKey/nestedMetadataSeparator``, its
+	/// ``MetadataKey/key`` is split into path components and the value is
+	/// stored in a nested dictionary structure. Pass `nil` to remove the key.
 	///
 	/// - Parameters:
 	///   - key: The metadata key to update.
@@ -65,7 +83,7 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 			return self
 		}
 
-		let path = (key.prefix.map { [$0] } ?? []) + key.rawValue.split(separator: separator).map(String.init)
+		let path = key.key.split(separator: separator).map(String.init)
 		container.withLock { metadata in
 			metadata = Self.updateNested(value: value, path: path, in: metadata)
 		}

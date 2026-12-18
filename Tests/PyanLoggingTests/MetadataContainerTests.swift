@@ -103,6 +103,26 @@ struct MetadataContainerTests {
 		#expect(container.metadata == expected)
 	}
 
+	@Test("Prefix containing the separator spans several levels")
+	func multiLevelPrefix() {
+		let container = MetadataContainer<MultiLevelPrefixedMetadataKey>()
+		container.update(.name, value: .string("John Doe"))
+
+		let expected: Logger.Metadata = [
+			"session": [
+				"user": [
+					"name": "John Doe"
+				]
+			]
+		]
+		#expect(container.metadata == expected)
+	}
+
+	@Test("Key of a nested key joins its prefix with the separator")
+	func nestedKeyJoinsPrefixWithSeparator() {
+		#expect(PrefixedNestedMetadataKey.userName.key == "app/user/name")
+	}
+
 	@Test("Prefixed nested keys accumulate under their shared prefix")
 	func prefixedNestedKeysShareParent() {
 		let container = MetadataContainer<PrefixedNestedMetadataKey>()

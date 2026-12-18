@@ -71,6 +71,13 @@ enum PrefixedNestedMetadataKey: String, MetadataKey {
 	var nestedMetadataSeparator: String? { "/" }
 }
 
+enum MultiLevelPrefixedMetadataKey: String, MetadataKey {
+	case name = "name"
+
+	var prefix: String? { "session/user" }
+	var nestedMetadataSeparator: String? { "/" }
+}
+
 // MARK: - Test LoggerAttachable
 
 struct TestAttachable: LoggerAttachable {
