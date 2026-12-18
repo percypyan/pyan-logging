@@ -106,7 +106,7 @@ Available styles:
 |---|---|
 | ``MetadataFormatter/MetadataStyle/oneLine`` (default) | `> key1 = value1 \| key2 = value2` |
 | ``MetadataFormatter/MetadataStyle/multiline`` | Each pair on its own `> ` prefixed line |
-| ``MetadataFormatter/MetadataStyle/dictionary`` | The metadata dictionary is printed on multiple lines |
+| ``MetadataFormatter/MetadataStyle/dictionary`` | The metadata dictionary is printed on multiple lines, keys sorted |
 | ``MetadataFormatter/MetadataStyle/hidden`` | Metadata is omitted entirely |
 
 ### Metadata Provider

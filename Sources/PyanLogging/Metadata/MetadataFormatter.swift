@@ -83,6 +83,21 @@ public struct MetadataFormatter: Sendable {
 		}
 	}
 
+	private static func quoted(_ string: String) -> String {
+		var escaped = ""
+		for scalar in string.unicodeScalars {
+			switch scalar {
+			case "\\": escaped += #"\\"#
+			case "\"": escaped += #"\""#
+			case "\n": escaped += #"\n"#
+			case "\r": escaped += #"\r"#
+			case "\t": escaped += #"\t"#
+			default: escaped.unicodeScalars.append(scalar)
+			}
+		}
+		return "\"\(escaped)\""
+	}
+
 	private func formatDictionaryMetadataValue(
 		key: String?,
 		value: Logging.Logger.Metadata.Value,
@@ -90,13 +105,13 @@ public struct MetadataFormatter: Sendable {
 		lines: inout [String],
 		skipTerminator: Bool = true
 	) {
-		let keyPrefix = key != nil ? "\"\(key!)\": " : ""
+		let keyPrefix = key.map { "\(Self.quoted($0)): " } ?? ""
 		let terminator = skipTerminator ? "" : ","
 		switch value {
 		case .string(let string):
-			lines.append("\(indentation)\(keyPrefix)\"\(string)\"\(terminator)")
-		case .stringConvertible(let string):
-			lines.append("\(indentation)\(keyPrefix)\"\(string)\"\(terminator)")
+			lines.append("\(indentation)\(keyPrefix)\(Self.quoted(string))\(terminator)")
+		case .stringConvertible(let convertible):
+			lines.append("\(indentation)\(keyPrefix)\(Self.quoted(convertible.description))\(terminator)")
 		case .array(let array):
 			guard !array.isEmpty else {
 				lines.append("\(indentation)\(keyPrefix)[]\(terminator)")
@@ -119,7 +134,7 @@ public struct MetadataFormatter: Sendable {
 				return
 			}
 			lines.append("\(indentation)\(keyPrefix)[")
-			for (index, (key, value)) in dict.enumerated() {
+			for (index, (key, value)) in dict.sorted(by: { $0.key < $1.key }).enumerated() {
 				formatDictionaryMetadataValue(
 					key: key,
 					value: value,
@@ -164,7 +179,8 @@ public extension MetadataFormatter {
 		case oneLine
 		/// Each metadata pair on its own line, prefixed with `> `.
 		case multiline
-		/// The metadata dictionary is printed on multiple lines.
+		/// The metadata dictionary is printed on multiple lines, keys sorted,
+		/// with quotes, backslashes, line breaks and tabs escaped.
 		case dictionary
 		/// Suppresses metadata output entirely.
 		case hidden

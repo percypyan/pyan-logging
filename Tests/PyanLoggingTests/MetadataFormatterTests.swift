@@ -55,6 +55,43 @@ struct MetadataFormatterTests {
 		""")
 	}
 
+	@Test("Sorts keys in dictionary style")
+	func dictionarySortsKeys() {
+		let metadata: Logger.Metadata = ["e": "5", "c": "3", "a": "1", "d": "4", "b": "2"]
+		let result = MetadataFormatter(style: .dictionary).string(for: metadata)
+		#expect(result == """
+		[
+			"a": "1",
+			"b": "2",
+			"c": "3",
+			"d": "4",
+			"e": "5"
+		]
+		""")
+	}
+
+	@Test("Escapes quotes and backslashes in dictionary style")
+	func dictionaryEscapes() {
+		let metadata: Logger.Metadata = ["say \"hi\"": "C:\\Users \"JD\""]
+		let result = MetadataFormatter(style: .dictionary).string(for: metadata)
+		#expect(result == #"""
+		[
+			"say \"hi\"": "C:\\Users \"JD\""
+		]
+		"""#)
+	}
+
+	@Test("Escapes line breaks and tabs in dictionary style")
+	func dictionaryEscapesLineBreaks() {
+		let metadata: Logger.Metadata = ["note\t1": "line1\r\nline2\r"]
+		let result = MetadataFormatter(style: .dictionary).string(for: metadata)
+		#expect(result == #"""
+		[
+			"note\t1": "line1\r\nline2\r"
+		]
+		"""#)
+	}
+
 	// MARK: - hidden
 
 	@Test("Returns nil when style is hidden")
