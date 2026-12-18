@@ -66,19 +66,27 @@ struct MetadataContainerTests {
 		#expect(container.metadata == expected)
 	}
 
-	@Test("Nested key removal with nil")
+	@Test("Nested key removal prunes the levels it leaves empty")
 	func nestedKeyRemoval() {
 		let container = MetadataContainer<NestedMetadataKey>()
-		container.update(.userProfileName, value: .string("Alice"))
+		container.update(.userProfileName, value: .string("John Doe"))
+		container.update(.userEmail, value: .string("john@example.com"))
 		container.update(.userProfileName, value: nil as Logger.Metadata.Value?)
 
-		// The nested path should have nil at the leaf
 		let expected: Logger.Metadata = [
 			"user": [
-				"profile": [:]
+				"email": "john@example.com"
 			]
 		]
 		#expect(container.metadata == expected)
+	}
+
+	@Test("Removing an absent nested key creates no level")
+	func absentNestedKeyRemoval() {
+		let container = MetadataContainer<NestedMetadataKey>()
+		container.update(.userProfileName, value: nil as Logger.Metadata.Value?)
+
+		#expect(container.metadata == [:])
 	}
 
 	#if os(macOS) || os(Linux) || os(Windows)

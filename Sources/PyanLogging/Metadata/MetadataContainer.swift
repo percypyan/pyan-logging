@@ -64,7 +64,8 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 	///
 	/// If the key defines a ``MetadataKey/nestedMetadataSeparator``, its
 	/// ``MetadataKey/key`` is split into path components and the value is
-	/// stored in a nested dictionary structure. Pass `nil` to remove the key.
+	/// stored in a nested dictionary structure. Pass `nil` to remove the key,
+	/// along with the nested levels its removal leaves empty.
 	///
 	/// A nested update whose path crosses a value that is not a dictionary
 	/// fails an assertion in debug builds and is ignored otherwise.
@@ -139,7 +140,7 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 			return metadata
 		}
 
-		newMetadata[key] = .dictionary(newDict)
+		newMetadata[key] = newDict.isEmpty ? nil : .dictionary(newDict)
 		return newMetadata
 	}
 }
