@@ -100,6 +100,33 @@ let factory = LoggerFactory<AppLogCategory>(
 )
 ```
 
+## Testing
+
+`MockLogHandler` records log events in memory for assertions. It ships in the
+separate `PyanLoggingTestSupport` product: add it to your test targets only, so
+it never reaches your app.
+
+```swift
+.testTarget(
+    name: "MyAppTests",
+    dependencies: [
+        .product(name: "PyanLoggingTestSupport", package: "pyan-logging")
+    ]
+)
+```
+
+```swift
+import PyanLogging
+import PyanLoggingTestSupport
+
+let storage = MockLogHandler.Storage()
+let logger = Logger(label: "test") { label in
+    MockLogHandler(label: label, storage: storage)
+}
+logger.info("hello")
+// storage.records.count == 1
+```
+
 ## Documentation
 
 For detailed usage and examples, see the [Getting Started](Sources/PyanLogging/PyanLogging.docc/GettingStarted.md) guide.

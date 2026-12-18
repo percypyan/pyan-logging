@@ -8,6 +8,7 @@
 import Synchronization
 import Testing
 @testable import PyanLogging
+import PyanLoggingTestSupport
 
 @Suite("LoggerFactory")
 struct LoggerFactoryTests {

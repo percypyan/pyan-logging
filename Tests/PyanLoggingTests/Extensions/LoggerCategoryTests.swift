@@ -7,6 +7,7 @@
 
 import Testing
 @testable import PyanLogging
+import PyanLoggingTestSupport
 
 @Suite("Logger.categorized")
 struct LoggerCategoryTests {

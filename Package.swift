@@ -19,6 +19,10 @@ let package = Package(
             name: "PyanLogging",
             targets: ["PyanLogging"]
         ),
+        .library(
+            name: "PyanLoggingTestSupport",
+            targets: ["PyanLoggingTestSupport"]
+        ),
     ],
 	dependencies: [
 		.package(url: "https://github.com/apple/swift-log", from: "1.16.0")
@@ -32,9 +36,13 @@ let package = Package(
 				.product(name: "Logging", package: "swift-log")
 			]
         ),
+        .target(
+            name: "PyanLoggingTestSupport",
+            dependencies: ["PyanLogging"]
+        ),
         .testTarget(
             name: "PyanLoggingTests",
-            dependencies: ["PyanLogging"]
+            dependencies: ["PyanLogging", "PyanLoggingTestSupport"]
         ),
     ]
 )

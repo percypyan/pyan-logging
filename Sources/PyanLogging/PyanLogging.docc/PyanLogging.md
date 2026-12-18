@@ -53,7 +53,6 @@ providers — see <doc:GettingStarted> for details.
 ### Log Handlers
 
 - ``OSLogHandler``
-- ``MockLogHandler``
 
 ### Metadata
 

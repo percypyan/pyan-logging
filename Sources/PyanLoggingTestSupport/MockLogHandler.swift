@@ -1,12 +1,11 @@
 //
 //  MockLogHandler.swift
-//  PyanLogging
+//  PyanLoggingTestSupport
 //
 //  Created by Perceval Archimbaud on 09/03/2026.
 //
 
-#if DEBUG
-
+import PyanLogging
 import Synchronization
 
 /// A `LogHandler` that captures log entries in memory for use in tests.
@@ -24,8 +23,6 @@ import Synchronization
 /// logger.info("hello")
 /// assert(storage.records.count == 1)
 /// ```
-///
-/// > important: `MockLogHandler` is only available in **Debug** builds.
 public struct MockLogHandler: LogHandler {
 	/// The backing store where log entries are recorded.
 	public let storage: Storage
@@ -114,5 +111,3 @@ extension MockLogHandler {
 		return metadata
 	}
 }
-
-#endif
