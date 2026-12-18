@@ -53,13 +53,13 @@ struct MetadataContainerTests {
 	@Test("Nested key with separator creates nested dictionaries")
 	func nestedKeySeparator() {
 		let container = MetadataContainer<NestedMetadataKey>()
-		container.update(.userProfileName, value: .string("Alice"))
+		container.update(.userProfileName, value: .string("John Doe"))
 
-		// rawValue "user.profile.name" with separator "." -> ["user": ["profile": ["name": "Alice"]]]
+		// rawValue "user.profile.name" with separator "." -> ["user": ["profile": ["name": "John Doe"]]]
 		let expected: Logger.Metadata = [
 			"user": [
 				"profile": [
-					"name": "Alice"
+					"name": "John Doe"
 				]
 			]
 		]

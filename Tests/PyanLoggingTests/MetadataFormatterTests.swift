@@ -105,31 +105,31 @@ struct MetadataFormatterTests {
 	@Test("Flattens nested metadata before formatting with oneLine")
 	func nestedMetadataOneLine() {
 		let nested: Logger.Metadata = [
-			"user": .dictionary(["name": "Alice", "id": "1"])
+			"user": .dictionary(["name": "John Doe", "id": "1"])
 		]
 		let result = MetadataFormatter(style: .oneLine).string(for: nested)
-		#expect(result == "> user.id = 1 | user.name = Alice")
+		#expect(result == "> user.id = 1 | user.name = John Doe")
 	}
 
 	@Test("Flattens nested metadata before formatting with multiline")
 	func nestedMetadataMultiline() {
 		let nested: Logger.Metadata = [
-			"user": .dictionary(["name": "Alice", "id": "1"])
+			"user": .dictionary(["name": "John Doe", "id": "1"])
 		]
 		let result = MetadataFormatter(style: .multiline).string(for: nested)
-		#expect(result == "> user.id = 1\n> user.name = Alice")
+		#expect(result == "> user.id = 1\n> user.name = John Doe")
 	}
 
 	@Test("Preserves nested structure when formatting with dictionary")
 	func notFlatteningMetadataDictionary() {
 		let nested: Logger.Metadata = [
-			"user": .dictionary(["name": "Alice"])
+			"user": .dictionary(["name": "John Doe"])
 		]
 		let result = MetadataFormatter(style: .dictionary).string(for: nested)
 		#expect(result == """
 		[
 			"user": [
-				"name": "Alice"
+				"name": "John Doe"
 			]
 		]
 		""")
