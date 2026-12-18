@@ -83,9 +83,9 @@ public extension MockLogHandler {
 		public let event: Logging.LogEvent
 		/// The metadata after merging handler + provider + per-call metadata,
 		/// matching what downstream handlers would see at format time.
-		public let finalMetadata: Logging.Logger.Metadata?
+		public let finalMetadata: Logging.Logger.Metadata
 
-		public init(event: Logging.LogEvent, finalMetadata: Logging.Logger.Metadata?) {
+		public init(event: Logging.LogEvent, finalMetadata: Logging.Logger.Metadata) {
 			self.event = event
 			self.finalMetadata = finalMetadata
 		}
