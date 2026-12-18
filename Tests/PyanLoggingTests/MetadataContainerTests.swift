@@ -97,6 +97,14 @@ struct MetadataContainerTests {
 			container.update(.userEmail, value: .string("john@example.com"))
 		}
 	}
+
+	@Test("Updating a key with an empty separator traps")
+	func emptySeparatorTraps() async {
+		await #expect(processExitsWith: .failure) {
+			let container = MetadataContainer<EmptySeparatorMetadataKey>()
+			container.update(.user, value: .string("John Doe"))
+		}
+	}
 	#endif
 
 	@Test("Prefix is prepended to key")

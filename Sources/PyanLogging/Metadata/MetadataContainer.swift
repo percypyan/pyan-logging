@@ -31,6 +31,7 @@ public protocol MetadataKey: RawRepresentable<String>, Sendable {
 	/// An optional namespace prepended to the raw value in ``key``.
 	var prefix: String? { get }
 	/// When set, ``key`` is split on this separator to create nested metadata dictionaries.
+	/// It must not be empty.
 	var nestedMetadataSeparator: String? { get }
 	/// The fully-qualified key: ``prefix`` and the raw value, joined with
 	/// ``nestedMetadataSeparator``, or with a dot when it is `nil`.
@@ -70,6 +71,9 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 	/// A nested update whose path crosses a value that is not a dictionary
 	/// fails an assertion in debug builds and is ignored otherwise.
 	///
+	/// - Precondition: The key's ``MetadataKey/nestedMetadataSeparator``,
+	///   when set, is not empty.
+	///
 	/// - Parameters:
 	///   - key: The metadata key to update.
 	///   - value: The new value, or `nil` to remove it.
@@ -87,6 +91,7 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 			return self
 		}
 
+		precondition(!separator.isEmpty, "\(Key.self).nestedMetadataSeparator must not be empty.")
 		let path = key.key.split(separator: separator).map(String.init)
 		container.withLock { metadata in
 			metadata = Self.updateNested(value: value, path: path, in: metadata)
