@@ -22,8 +22,11 @@ import Synchronization
 ///
 /// `os.Logger` instances are cached per category so repeated logs reuse them.
 ///
-/// Log levels are translated to the corresponding `os.Logger` methods
-/// (e.g. `.warning` maps to `osLogger.warning`).
+/// Log levels are translated to the levels of the corresponding `os.Logger`
+/// methods (e.g. `.warning` maps to the error level, as `osLogger.warning` does).
+///
+/// The whole log text is sent as public: swift-log hands the handler an
+/// already assembled message, whose parts cannot carry their own privacy.
 ///
 /// Log output is by default formatted as:
 /// ```
@@ -106,21 +109,26 @@ public struct OSLogHandler: LogHandler {
 		let osLogger = osLoggerProvider.osLogger(for: resolution.category)
 		let text = formatMessage(event: event, metadata: formattedMetadata)
 
-		// Let os.Logger do the level mapping for us, since methods for all levels are available.
-		switch event.level {
-		case .trace: osLogger.trace("\(text, privacy: .public)")
-		case .debug: osLogger.debug("\(text, privacy: .public)")
-		case .info: osLogger.info("\(text, privacy: .public)")
-		case .notice: osLogger.notice("\(text, privacy: .public)")
-		case .warning: osLogger.warning("\(text, privacy: .public)")
-		case .error: osLogger.error("\(text, privacy: .public)")
-		case .critical: osLogger.critical("\(text, privacy: .public)")
-		}
+		osLogger.log(level: Self.osLogType(for: event.level), "\(text, privacy: .public)")
 	}
 
 	public subscript(metadataKey key: String) -> Logging.Logger.Metadata.Value? {
 		get { metadata[key] }
 		set { metadata[key] = newValue }
+	}
+}
+
+extension OSLogHandler {
+	/// The `os.Logger` level of each swift-log level, as `os.Logger`'s
+	/// per-level methods use them.
+	static func osLogType(for level: Logging.Logger.Level) -> OSLogType {
+		switch level {
+		case .trace, .debug: .debug
+		case .info: .info
+		case .notice: .default
+		case .warning, .error: .error
+		case .critical: .fault
+		}
 	}
 }
 

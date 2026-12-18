@@ -42,6 +42,21 @@ struct OSLogHandlerTests {
 		checkValueSemanticImplementation(of: handler)
 	}
 
+	// MARK: - osLogType
+
+	@Test("Maps each level to the os.Logger level of its method", arguments: [
+		(Logging.Logger.Level.trace, OSLogType.debug),
+		(.debug, .debug),
+		(.info, .info),
+		(.notice, .default),
+		(.warning, .error),
+		(.error, .error),
+		(.critical, .fault),
+	])
+	func osLogTypeMapping(level: Logging.Logger.Level, expected: OSLogType) {
+		#expect(OSLogHandler.osLogType(for: level) == expected)
+	}
+
 	// MARK: - resolveCategory
 
 	@Suite("resolveCategory")
