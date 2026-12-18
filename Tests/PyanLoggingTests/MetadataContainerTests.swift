@@ -81,6 +81,16 @@ struct MetadataContainerTests {
 		#expect(container.metadata == expected)
 	}
 
+	#if os(macOS) || os(Linux) || os(Windows)
+	@Test("Nesting under a non-dictionary value fails an assertion")
+	func nestingUnderNonDictionaryAsserts() async {
+		await #expect(processExitsWith: .failure) {
+			let container = MetadataContainer<NestedMetadataKey>(["user": "John Doe"])
+			container.update(.userEmail, value: .string("john@example.com"))
+		}
+	}
+	#endif
+
 	@Test("Prefix is prepended to key")
 	func prefixedKey() {
 		let container = MetadataContainer<PrefixedMetadataKey>()

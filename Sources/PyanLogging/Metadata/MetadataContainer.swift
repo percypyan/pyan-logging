@@ -66,6 +66,9 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 	/// ``MetadataKey/key`` is split into path components and the value is
 	/// stored in a nested dictionary structure. Pass `nil` to remove the key.
 	///
+	/// A nested update whose path crosses a value that is not a dictionary
+	/// fails an assertion in debug builds and is ignored otherwise.
+	///
 	/// - Parameters:
 	///   - key: The metadata key to update.
 	///   - value: The new value, or `nil` to remove it.
@@ -132,7 +135,7 @@ public final class MetadataContainer<Key: MetadataKey>: Sendable {
 		} else if metadata[key] == nil {
 			newDict = updateNested(value: value, path: Array(path.dropFirst()), in: [:])
 		} else {
-			// Unexpected type already existing, do not update
+			assertionFailure("Metadata key \"\(key)\" holds a non-dictionary value: nothing can be nested under it.")
 			return metadata
 		}
 
