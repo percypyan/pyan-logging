@@ -91,11 +91,11 @@ public struct OSLogHandler: LogHandler {
 
 	public func log(event: Logging.LogEvent) {
 		// Merge handler, provider, and per-message metadata.
-		let merged = Self.prepareMetadata(
+		let merged = Logging.Logger.Metadata.merged(
 			base: self.metadata,
 			provider: metadataProvider,
 			explicit: event.metadata
-		) ?? [:]
+		)
 
 		// Resolve the routing category from metadata, falling back to the default.
 		let resolution = Self.resolveCategory(from: merged, default: defaultCategory)
@@ -183,27 +183,6 @@ extension OSLogHandler {
 		let metadataSuffix = metadataString != nil ? "\n\(metadataString!)" : ""
 
 		return "\(header) \(event.message)\(errorSuffix)\(metadataSuffix)"
-	}
-
-	static func prepareMetadata(
-		base: Logging.Logger.Metadata,
-		provider: Logging.Logger.MetadataProvider?,
-		explicit: Logging.Logger.Metadata?
-	) -> Logging.Logger.Metadata? {
-		var metadata = base
-
-		let provided = provider?.get() ?? [:]
-		let explicited = explicit ?? [:]
-
-		if !provided.isEmpty {
-			metadata.merge(provided, uniquingKeysWith: { _, provided in provided })
-		}
-
-		if !explicited.isEmpty {
-			metadata.merge(explicited, uniquingKeysWith: { _, explicited in explicited })
-		}
-
-		return metadata
 	}
 }
 

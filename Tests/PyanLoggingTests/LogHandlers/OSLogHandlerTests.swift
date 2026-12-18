@@ -42,44 +42,6 @@ struct OSLogHandlerTests {
 		checkValueSemanticImplementation(of: handler)
 	}
 
-	// MARK: - prepareMetadata
-
-	@Suite("prepareMetadata")
-	struct PrepareMetadataTests {
-
-		@Test("Merges handler metadata with explicit metadata")
-		func mergesHandlerAndExplicit() {
-			let result = OSLogHandler.prepareMetadata(
-				base: ["handler": "base"],
-				provider: nil,
-				explicit: ["explicit": "extra"]
-			)
-			#expect(result?["handler"] == "base")
-			#expect(result?["explicit"] == "extra")
-		}
-
-		@Test("Explicit metadata overrides handler metadata for same key")
-		func explicitOverridesHandler() {
-			let result = OSLogHandler.prepareMetadata(
-				base: ["key": "from-handler"],
-				provider: nil,
-				explicit: ["key": "from-explicit"]
-			)
-			#expect(result?["key"] == "from-explicit")
-		}
-
-		@Test("Merges provider metadata into the result")
-		func mergesProviderMetadata() {
-			let provider = Logging.Logger.MetadataProvider { ["provided": "dynamic"] }
-			let result = OSLogHandler.prepareMetadata(
-				base: [:],
-				provider: provider,
-				explicit: nil
-			)
-			#expect(result?["provided"] == "dynamic")
-		}
-	}
-
 	// MARK: - resolveCategory
 
 	@Suite("resolveCategory")

@@ -42,7 +42,7 @@ public struct MockLogHandler: LogHandler {
 	}
 
 	public func log(event: Logging.LogEvent) {
-		let finalMetadata = Self.prepareMetadata(
+		let finalMetadata = Logging.Logger.Metadata.merged(
 			base: self.metadata,
 			provider: metadataProvider,
 			explicit: event.metadata
@@ -86,28 +86,5 @@ public extension MockLogHandler {
 			self.event = event
 			self.finalMetadata = finalMetadata
 		}
-	}
-}
-
-extension MockLogHandler {
-	static func prepareMetadata(
-		base: Logging.Logger.Metadata,
-		provider: Logging.Logger.MetadataProvider?,
-		explicit: Logging.Logger.Metadata?
-	) -> Logging.Logger.Metadata? {
-		var metadata = base
-
-		let provided = provider?.get() ?? [:]
-		let explicited = explicit ?? [:]
-
-		if !provided.isEmpty {
-			metadata.merge(provided, uniquingKeysWith: { _, provided in provided })
-		}
-
-		if !explicited.isEmpty {
-			metadata.merge(explicited, uniquingKeysWith: { _, explicited in explicited })
-		}
-
-		return metadata
 	}
 }
